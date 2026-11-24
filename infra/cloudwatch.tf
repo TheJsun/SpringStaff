@@ -44,8 +44,24 @@ resource "aws_cloudwatch_metric_alarm" "cpu-credit-balance" {
   threshold = 20
   comparison_operator = "LessThanThreshold"
   evaluation_periods = 2
-      alarm_actions = [
-        aws_sns_topic.alerts.arn
-    ]
-    ok_actions = [aws_sns_topic.alerts.arn]
+  alarm_actions = [
+    aws_sns_topic.alerts.arn
+  ]
+  ok_actions = [aws_sns_topic.alerts.arn]
+}
+
+resource "aws_cloudwatch_metric_alarm" "app_errors" {
+  alarm_name = "springstaff-app-errors"
+  alarm_description = ""
+  namespace = "SpringStaff"
+  metric_name = "AppErrors"
+  statistic = "Sum"
+  period = 300
+  evaluation_periods = 1
+  threshold = 5
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data = "notBreaching"
+  alarm_actions = [
+    aws_sns_topic.alerts.arn
+  ]
 }

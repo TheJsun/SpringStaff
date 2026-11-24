@@ -40,6 +40,12 @@ services:
       JAVA_TOOL_OPTIONS: "-Xmx320m -Xss512k"
       APP_BOOTSTRAP_ADMIN_EMAIL: ${APP_BOOTSTRAP_ADMIN_EMAIL:-}
       APP_BOOTSTRAP_ADMIN_PASSWORD: ${APP_BOOTSTRAP_ADMIN_PASSWORD:-}
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ap-southeast-2
+        awslogs-group: /springstaff/app
+        awslogs-stream: app
     expose:
       - "8080"
 
@@ -55,6 +61,12 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ap-southeast-2
+        awslogs-group: /springstaff/app
+        awslogs-stream: caddy
 
 volumes:
   db_data:
