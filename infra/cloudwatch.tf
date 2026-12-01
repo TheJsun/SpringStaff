@@ -52,7 +52,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu-credit-balance" {
 
 resource "aws_cloudwatch_metric_alarm" "app_errors" {
   alarm_name = "springstaff-app-errors"
-  alarm_description = ""
+  alarm_description = "5 errors encountered within 5 minutes"
   namespace = "SpringStaff"
   metric_name = "AppErrors"
   statistic = "Sum"
