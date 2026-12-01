@@ -48,7 +48,10 @@ resource "aws_iam_role_policy" "springstaff-iam-role-policy" {
         "Effect" = "Allow",
         "Action" = ["logs:CreateLogStream", "logs:PutLogEvents"],
         "Resource" = "${aws_cloudwatch_log_group.app.arn}:*"
-      }
+      },
+      { "Effect" = "Allow",
+      "Action" = "ssm:GetParametersByPath",
+      "Resource" = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/springstaff/prod"}
     ]
   })
 }
@@ -56,4 +59,9 @@ resource "aws_iam_role_policy" "springstaff-iam-role-policy" {
 resource "aws_iam_instance_profile" "ec2" {
   name = "springstaff-ec2-profile-tf"
   role = aws_iam_role.springstaff-ec2-role.id
+  
+}
+
+data "aws_caller_identity" "current" {
+  
 }
