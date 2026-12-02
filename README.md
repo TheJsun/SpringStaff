@@ -1,4 +1,4 @@
-# Employee Creator
+# SpringStaff
 
 A full-stack app for managing employees and departments: a Spring Boot REST API backed by MySQL, with a React frontend. Employee documents are stored in AWS S3.
 
