@@ -49,9 +49,9 @@ resource "aws_iam_role_policy" "springstaff-iam-role-policy" {
         "Action"   = ["logs:CreateLogStream", "logs:PutLogEvents"],
         "Resource" = "${aws_cloudwatch_log_group.app.arn}:*"
       },
-      { "Effect" = "Allow",
-        "Action" = "ssm:GetParametersByPath",
-      "Resource" = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/springstaff/prod" 
+      { "Effect"   = "Allow",
+        "Action"   = "ssm:GetParametersByPath",
+        "Resource" = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/springstaff/prod"
       },
 
     ]
@@ -69,6 +69,6 @@ data "aws_caller_identity" "current" {
 }
 
 resource "aws_iam_role_policy_attachment" "ssm_policy" {
-  role = aws_iam_role.springstaff-ec2-role.name
+  role       = aws_iam_role.springstaff-ec2-role.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
