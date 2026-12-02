@@ -45,13 +45,15 @@ resource "aws_iam_role_policy" "springstaff-iam-role-policy" {
         "Resource" = "${aws_s3_bucket.backups.arn}"
       },
       {
-        "Effect" = "Allow",
-        "Action" = ["logs:CreateLogStream", "logs:PutLogEvents"],
+        "Effect"   = "Allow",
+        "Action"   = ["logs:CreateLogStream", "logs:PutLogEvents"],
         "Resource" = "${aws_cloudwatch_log_group.app.arn}:*"
       },
       { "Effect" = "Allow",
-      "Action" = "ssm:GetParametersByPath",
-      "Resource" = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/springstaff/prod"}
+        "Action" = "ssm:GetParametersByPath",
+      "Resource" = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/springstaff/prod" 
+      },
+
     ]
   })
 }
@@ -59,9 +61,14 @@ resource "aws_iam_role_policy" "springstaff-iam-role-policy" {
 resource "aws_iam_instance_profile" "ec2" {
   name = "springstaff-ec2-profile-tf"
   role = aws_iam_role.springstaff-ec2-role.id
-  
+
 }
 
 data "aws_caller_identity" "current" {
-  
+
+}
+
+resource "aws_iam_role_policy_attachment" "ssm_policy" {
+  role = aws_iam_role.springstaff-ec2-role.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
