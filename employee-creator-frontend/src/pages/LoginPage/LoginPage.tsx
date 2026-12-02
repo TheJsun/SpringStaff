@@ -134,7 +134,7 @@ export function LoginPage() {
           <Logo tone="light" className={classes.artLogo} />
 
           <h2 className={classes.headlineDesktop}>
-            Better people. TEST
+            Better people.
             <br />
             <span className={classes.headlineAccent}>Stronger teams.</span>
           </h2>
