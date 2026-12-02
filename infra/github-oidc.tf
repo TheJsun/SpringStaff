@@ -33,20 +33,21 @@ resource "aws_iam_role_policy" "springstaff-github-deploy-policy" {
   name = "springstaff-github-policy"
   role = aws_iam_role.springstaff-github-deploy.id
   policy = jsonencode({
-    "Version" = "2012-10-17",
-    "Statement" = [
-      {
-        "Effect" = "Allow",
-        "Action" = [
-          "ssm:SendCommand",
-        ],
-        "Resource" = [aws_instance.springstaff.arn, "arn:aws:ssm:${var.region}::document/AWS-RunShellScript"]
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": {
+      "Federated": "arn:aws:iam::ACCOUNT_ID:oidc-provider/token.actions.githubusercontent.com"
+    },
+    "Action": "sts:AssumeRoleWithWebIdentity",
+    "Condition": {
+      "StringEquals": {
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
       },
-      {
-        "Effect"   = "Allow",
-        "Action"   = ["ssm:GetCommandInvocation"],
-        "Resource" = "*"
+      "StringLike": {
+        "token.actions.githubusercontent.com:sub": "repo:OWNER/REPO:*"
       }
-    ]
-  })
+    }
+  }]
+})
 }
