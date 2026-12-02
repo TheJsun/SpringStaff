@@ -83,10 +83,19 @@ jobs:
             --parameters 'commands=["sudo -u ubuntu bash -lc \"cd ~/employee-creator && git pull --ff-only && docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d && docker image prune -f\""]' \
             --query Command.CommandId --output text)
           echo "Command: $CMD_ID"
-          aws ssm wait command-executed --command-id "$CMD_ID" --instance-id "${{ vars.EC2_INSTANCE_ID }}" || true
+
+          for i in $(seq 1 60); do
+            STATUS=$(aws ssm get-command-invocation --command-id "$CMD_ID" \
+              --instance-id "${{ vars.EC2_INSTANCE_ID }}" --query Status --output text 2>/dev/null || echo "Pending")
+            echo "Attempt $i: $STATUS"
+            case "$STATUS" in
+              Pending|InProgress|Delayed) sleep 10 ;;
+              *) break ;;
+            esac
+          done
+
           aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "${{ vars.EC2_INSTANCE_ID }}" \
             --query '{Status:Status,Out:StandardOutputContent,Err:StandardErrorContent}'
-          STATUS=$(aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "${{ vars.EC2_INSTANCE_ID }}" --query Status --output text)
           test "$STATUS" = "Success"
 
       - name: Health smoke test
