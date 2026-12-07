@@ -8,7 +8,6 @@ data "aws_iam_policy_document" "lambda_assume_role" {
       identifiers = ["lambda.amazonaws.com"]
     }
   }
-
 }
 
 
@@ -48,4 +47,22 @@ data "archive_file" "springstaff-zip-archive" {
   type        = "zip"
   source_dir  = "${path.module}/../lambda/validate_upload"
   output_path = "${path.module}/build/validate_upload.zip"
+}
+
+resource "aws_cloudwatch_log_group" "springstaff-cloudwatch-logs" {
+  name = "/aws/lambda/springstaff-validate-upload"
+  retention_in_days = 14
+}
+
+resource "aws_lambda_function" "springstaff-validate-upload" {
+    function_name = "springstaff-validate-upload"
+    role = aws_iam_role.springstaff-validate-upload-role.arn
+    runtime = "python3.12"
+    handler = "handler.handler"
+    filename = data.archive_file.springstaff-zip-archive.output_path
+    source_code_hash = data.archive_file.springstaff-zip-archive.output_base64sha256
+    architectures = ["arm64"]
+    memory_size = 128
+    timeout = 10
+    depends_on = [aws_cloudwatch_log_group.springstaff-cloudwatch-logs]
 }
