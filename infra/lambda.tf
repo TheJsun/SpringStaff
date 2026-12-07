@@ -66,3 +66,23 @@ resource "aws_lambda_function" "springstaff-validate-upload" {
     timeout = 10
     depends_on = [aws_cloudwatch_log_group.springstaff-cloudwatch-logs]
 }
+
+resource "aws_lambda_permission" "springstaff-lambda-s3" {
+    statement_id = "AllowS3Invoke"
+    action = "lambda:InvokeFunction"
+    function_name = aws_lambda_function.springstaff-validate-upload.function_name
+    principal = "s3.amazonaws.com"
+    source_arn = aws_s3_bucket.files.arn
+    source_account = data.aws_caller_identity.current.account_id
+}
+
+resource "aws_s3_bucket_notification" "springstaff-s3-notification" {
+  bucket = aws_s3_bucket.files.id
+  lambda_function {
+    lambda_function_arn = aws_lambda_function.springstaff-validate-upload.arn
+    events = ["s3:ObjectCreated:*"]
+    filter_prefix = "employees/"
+  }
+  depends_on = [aws_lambda_permission.springstaff-lambda-s3]
+
+}
