@@ -1,24 +1,24 @@
 data "aws_iam_policy_document" "lambda_assume_role" {
-    statement {
-      effect = "Allow"
-      actions = ["sts:AssumeRole"]
+  statement {
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
 
-      principals {
-        type = "Service"
-        identifiers = ["lambda.amazonaws.com"]
-      }
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
     }
-  
+  }
+
 }
 
 
 resource "aws_iam_role" "springstaff-validate-upload-role" {
-    name = "springstaff-lambda-role-tf"
-    assume_role_policy = data.aws_iam_policy_document.lambda_assume_role.json
+  name               = "springstaff-lambda-role-tf"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume_role.json
 }
 
 resource "aws_iam_role_policy_attachment" "lambda_logs" {
-  role = aws_iam_role.springstaff-validate-upload-role.name
+  role       = aws_iam_role.springstaff-validate-upload-role.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
@@ -42,4 +42,10 @@ resource "aws_iam_role_policy" "springstaff-lambda-role-policy" {
       }
     ]
   })
+}
+
+data "archive_file" "springstaff-zip-archive" {
+  type        = "zip"
+  source_dir  = "${path.module}/../lambda/validate_upload"
+  output_path = "${path.module}/build/validate_upload.zip"
 }
