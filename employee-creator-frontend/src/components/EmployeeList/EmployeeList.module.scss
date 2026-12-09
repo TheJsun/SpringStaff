@@ -14,6 +14,18 @@
   }
 }
 
+.employeeListContainer--basic {
+  --employee-grid-columns: 6fr 4fr 32px;
+
+  @include q.md {
+    --employee-grid-columns: 6fr 4fr 32px;
+  }
+
+  @include q.lg {
+    --employee-grid-columns: 6fr 4fr 32px;
+  }
+}
+
 .employeeListHeader {
   display: grid;
   grid-template-columns: var(--employee-grid-columns, 6fr 4fr 32px);

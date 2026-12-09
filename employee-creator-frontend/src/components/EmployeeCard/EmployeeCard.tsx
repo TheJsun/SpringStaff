@@ -1,4 +1,7 @@
-import type { EmployeeResponse } from "../../schemas/employee-schema";
+import {
+  isEmployeeDetail,
+  type EmployeeResponse,
+} from "../../schemas/employee-schema";
 import classes from "./EmployeeCard.module.scss";
 import { EmployeeAvatar } from "../EmployeeAvatar/EmployeeAvatar";
 import { MenuDropdown } from "../MenuDropDown/MenuDropDown";
@@ -24,6 +27,7 @@ export default function EmployeeCard({
 }: EmployeeCardProps) {
   const navigate = useNavigate();
   const isAdmin = useIsAdmin();
+  const detail = isEmployeeDetail(employee) ? employee : null;
 
   return (
     <article
@@ -41,15 +45,19 @@ export default function EmployeeCard({
       </div>
 
       <p className={classes.department}>{employee.department?.name ?? "—"}</p>
-      <p className={classes.type}>
-        {formatEmploymentType(employee.employmentType)}
-      </p>
-      <p className={classes.contract}>
-        {formatContractType(employee.contractType)}
-      </p>
-      <p className={classes.started}>{formatStartDate(employee.startDate)}</p>
-      {/* The trailing grid track stays either way, so a non-admin row keeps the
-          same column alignment as the list header's placeholder cell. */}
+      {isAdmin && (
+        <>
+          <p className={classes.type}>
+            {detail ? formatEmploymentType(detail.employmentType) : "—"}
+          </p>
+          <p className={classes.contract}>
+            {detail ? formatContractType(detail.contractType) : "—"}
+          </p>
+          <p className={classes.started}>
+            {detail ? formatStartDate(detail.startDate) : "—"}
+          </p>
+        </>
+      )}
       {isAdmin && (
         <MenuDropdown employee={employee} onDelete={onDelete} onEdit={onEdit} />
       )}

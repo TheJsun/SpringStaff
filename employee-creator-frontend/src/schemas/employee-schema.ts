@@ -7,16 +7,19 @@ export type ContractType = z.infer<typeof ContractType>;
 export const EmploymentType = z.enum(["FULL_TIME", "PART_TIME"]);
 export type EmploymentType = z.infer<typeof EmploymentType>;
 
-export interface EmployeeResponse {
+export interface EmployeeSummary {
   id: number;
   firstName: string;
   lastName: string;
   middleName: string | null;
   email: string;
   phoneNumber: string;
-  address: string;
   jobRole: string;
   department: DepartmentResponse;
+}
+
+export interface EmployeeDetail extends EmployeeSummary {
+  address: string;
   contractType: ContractType;
   startDate: string;
   finishDate: string | null;
@@ -25,8 +28,14 @@ export interface EmployeeResponse {
   hoursPerWeek: number;
 }
 
+export type EmployeeResponse = EmployeeSummary | EmployeeDetail;
+
+export const isEmployeeDetail = (
+  employee: EmployeeResponse,
+): employee is EmployeeDetail => "contractType" in employee;
+
 export interface CreateEmployeeResponse {
-  employee: EmployeeResponse;
+  employee: EmployeeDetail;
   temporaryPassword: string;
 }
 

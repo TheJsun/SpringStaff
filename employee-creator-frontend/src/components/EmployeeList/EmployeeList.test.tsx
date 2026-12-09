@@ -5,8 +5,9 @@ import {
   renderWithProviders,
   makeAuth,
   employeeUser,
+  adminUser,
 } from "../../test/renderWithProviders";
-import { mockEmployee } from "../../test/fixtures";
+import { mockEmployee, mockEmployeeSummary } from "../../test/fixtures";
 
 const baseProps = {
   onEdit: vi.fn(),
@@ -18,10 +19,40 @@ const baseProps = {
 describe("EmployeeList", () => {
   it("renders a card per employee", () => {
     renderWithProviders(
-      <EmployeeList {...baseProps} employees={[mockEmployee]} isLoading={false} />,
+      <EmployeeList
+        {...baseProps}
+        employees={[mockEmployee]}
+        isLoading={false}
+      />,
       { auth: makeAuth({ user: employeeUser }) },
     );
     expect(screen.getByText("Ada Lovelace")).toBeInTheDocument();
+  });
+
+  it("shows private column headers only to admins", () => {
+    const { unmount } = renderWithProviders(
+      <EmployeeList
+        {...baseProps}
+        employees={[mockEmployee]}
+        isLoading={false}
+      />,
+      { auth: makeAuth({ user: adminUser }) },
+    );
+    expect(screen.getByText("Contract")).toBeInTheDocument();
+    expect(screen.getByText("Started")).toBeInTheDocument();
+    unmount();
+
+    renderWithProviders(
+      <EmployeeList
+        {...baseProps}
+        employees={[mockEmployeeSummary]}
+        isLoading={false}
+      />,
+      { auth: makeAuth({ user: employeeUser }) },
+    );
+    expect(screen.getByText("Department")).toBeInTheDocument();
+    expect(screen.queryByText("Contract")).not.toBeInTheDocument();
+    expect(screen.queryByText("Started")).not.toBeInTheDocument();
   });
 
   it("shows an empty message when there are no employees", () => {

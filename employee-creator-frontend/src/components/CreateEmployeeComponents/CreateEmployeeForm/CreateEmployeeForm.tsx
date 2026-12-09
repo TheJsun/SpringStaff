@@ -5,7 +5,7 @@ import {
   type CreateEmployeeInput,
   type CreateEmployeeOutput,
   type CreateEmployeeResponse,
-  type EmployeeResponse,
+  type EmployeeDetail,
 } from "../../../schemas/employee-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -23,7 +23,7 @@ import type { DepartmentResponse } from "../../../schemas/department-schema";
 interface CreateEmployeeProps {
   mode: "create" | "edit";
   employeeId: number | undefined;
-  initialData: EmployeeResponse | undefined;
+  initialData: EmployeeDetail | undefined;
   departments: DepartmentResponse[];
 }
 
@@ -67,8 +67,6 @@ export default function CreateEmployeeForm({
         { onSuccess: () => navigate(-1) },
       );
     } else {
-      // Hold the result instead of navigating away: the temporary password is
-      // returned once and cannot be fetched again, so the admin has to see it.
       createEmployeeMutation.mutate(data, {
         onSuccess: (result) => setCreated(result),
       });

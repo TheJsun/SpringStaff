@@ -1,4 +1,7 @@
-import type { EmployeeResponse } from "../schemas/employee-schema";
+import {
+  isEmployeeDetail,
+  type EmployeeResponse,
+} from "../schemas/employee-schema";
 import { getFullName } from "./employee-profile";
 
 export interface EmployeeFilters {
@@ -44,8 +47,9 @@ export function applyFilters(
       (filters.department === "" ||
         emp.department.name === filters.department) &&
       (filters.employmentType === "" ||
-        emp.employmentType === filters.employmentType) &&
+        (isEmployeeDetail(emp) &&
+          emp.employmentType === filters.employmentType)) &&
       (filters.contractType === "" ||
-        emp.contractType === filters.contractType),
+        (isEmployeeDetail(emp) && emp.contractType === filters.contractType)),
   );
 }

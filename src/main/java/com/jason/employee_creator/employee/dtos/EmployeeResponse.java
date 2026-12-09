@@ -1,54 +1,94 @@
 package com.jason.employee_creator.employee.dtos;
 
 import com.jason.employee_creator.department.dtos.DepartmentResponse;
-import com.jason.employee_creator.employee.entities.ContractType;
 import com.jason.employee_creator.employee.entities.Employee;
-import com.jason.employee_creator.employee.entities.EmploymentType;
-import java.time.LocalDate;
+import com.jason.employee_creator.user.CurrentUser;
 import java.util.List;
 
-public record EmployeeResponse(
-  Long id,
-  String firstName,
-  String lastName,
-  String middleName,
-  String email,
-  String phoneNumber,
-  String address,
-  String jobRole,
-  ContractType contractType,
-  LocalDate startDate,
-  LocalDate finishDate,
-  Boolean onGoing,
-  EmploymentType employmentType,
-  Integer hoursPerWeek,
-  DepartmentResponse department
-) {
-  public static EmployeeResponse of(Employee employee) {
-    DepartmentResponse department =
+public abstract class EmployeeResponse {
+
+  private final Long id;
+  private final String firstName;
+  private final String lastName;
+  private final String middleName;
+  private final String email;
+  private final String phoneNumber;
+  private final String jobRole;
+  private final DepartmentResponse department;
+
+  protected EmployeeResponse(Employee employee) {
+    this.id = employee.getId();
+    this.firstName = employee.getFirstName();
+    this.lastName = employee.getLastName();
+    this.middleName = employee.getMiddleName();
+    this.email = employee.getEmail();
+    this.phoneNumber = employee.getPhoneNumber();
+    this.jobRole = employee.getJobRole();
+    this.department =
       employee.getDepartment() != null
         ? DepartmentResponse.of(employee.getDepartment())
         : null;
-    return new EmployeeResponse(
-      employee.getId(),
-      employee.getFirstName(),
-      employee.getLastName(),
-      employee.getMiddleName(),
-      employee.getEmail(),
-      employee.getPhoneNumber(),
-      employee.getAddress(),
-      employee.getJobRole(),
-      employee.getContractType(),
-      employee.getStartDate(),
-      employee.getFinishDate(),
-      employee.getOnGoing(),
-      employee.getEmploymentType(),
-      employee.getHoursPerWeek(),
-      department
+  }
+
+  public static EmployeeResponse forViewer(
+    Employee employee,
+    CurrentUser viewer
+  ) {
+    return canSeeDetails(employee, viewer)
+      ? EmployeeDetailResponse.of(employee)
+      : EmployeeSummaryResponse.of(employee);
+  }
+
+  public static List<EmployeeResponse> forViewer(
+    List<Employee> employees,
+    CurrentUser viewer
+  ) {
+    return employees
+      .stream()
+      .map(e -> forViewer(e, viewer))
+      .toList();
+  }
+
+  private static boolean canSeeDetails(Employee employee, CurrentUser viewer) {
+    if (viewer == null) {
+      return false;
+    }
+    return (
+      viewer.isAdmin() ||
+      (viewer.getEmployeeId() != null &&
+        viewer.getEmployeeId().equals(employee.getId()))
     );
   }
 
-  public static List<EmployeeResponse> of(List<Employee> employees) {
-    return employees.stream().map(EmployeeResponse::of).toList();
+  public Long getId() {
+    return id;
+  }
+
+  public String getFirstName() {
+    return firstName;
+  }
+
+  public String getLastName() {
+    return lastName;
+  }
+
+  public String getMiddleName() {
+    return middleName;
+  }
+
+  public String getEmail() {
+    return email;
+  }
+
+  public String getPhoneNumber() {
+    return phoneNumber;
+  }
+
+  public String getJobRole() {
+    return jobRole;
+  }
+
+  public DepartmentResponse getDepartment() {
+    return department;
   }
 }

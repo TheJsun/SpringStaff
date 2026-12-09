@@ -7,12 +7,16 @@ import {
   adminUser,
   employeeUser,
 } from "../../test/renderWithProviders";
-import { mockEmployee } from "../../test/fixtures";
+import { mockEmployee, mockEmployeeSummary } from "../../test/fixtures";
+import type { EmployeeResponse } from "../../schemas/employee-schema";
 
-function renderHeader(user = employeeUser) {
+function renderHeader(
+  user = employeeUser,
+  employee: EmployeeResponse = mockEmployee,
+) {
   return renderWithProviders(
     <EmployeeDetailsHeader
-      employee={mockEmployee}
+      employee={employee}
       onEdit={vi.fn()}
       onDelete={vi.fn()}
       isLoading={false}
@@ -28,6 +32,17 @@ describe("EmployeeDetailsHeader", () => {
       screen.getByRole("heading", { name: "Ada Lovelace" }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Engineer/)).toBeInTheDocument();
+  });
+
+  it("includes employment and contract in the subtitle for a full profile", () => {
+    renderHeader(adminUser, mockEmployee);
+    expect(screen.getByText(/Full-time, Permanent/)).toBeInTheDocument();
+  });
+
+  it("leaves employment and contract out of the subtitle for a summary", () => {
+    renderHeader(employeeUser, mockEmployeeSummary);
+    expect(screen.getByText(/Engineer/)).toBeInTheDocument();
+    expect(screen.queryByText(/Permanent/)).not.toBeInTheDocument();
   });
 
   it("shows admin-only actions for admins", () => {

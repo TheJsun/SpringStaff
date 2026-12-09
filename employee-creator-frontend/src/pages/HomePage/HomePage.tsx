@@ -15,6 +15,10 @@ import {
   formatEmploymentType,
 } from "../../services/employee-profile";
 import { useDepartments } from "../../hooks/useDepartments";
+import {
+  isEmployeeDetail,
+  type EmployeeResponse,
+} from "../../schemas/employee-schema";
 import FilterDropdown from "../../components/FilterDropdown/FilterDropdown";
 import SortDropdown from "../../components/SortDropdown/SortDropdown";
 import {
@@ -27,13 +31,24 @@ import {
 const EMPLOYMENT_TYPES = ["FULL_TIME", "PART_TIME"] as const;
 const CONTRACT_TYPES = ["PERMANENT", "CONTRACT"] as const;
 
-const SORT_OPTIONS = [
+const BASIC_SORT_OPTIONS = [
   { value: "dateAdded", label: "Date Added" },
   { value: "name", label: "Name" },
   { value: "department", label: "Department" },
+];
+
+const ADMIN_SORT_OPTIONS = [
+  ...BASIC_SORT_OPTIONS,
   { value: "contractType", label: "Contract type" },
   { value: "employmentType", label: "Employment type" },
 ];
+
+const compareDetail = (
+  a: EmployeeResponse,
+  b: EmployeeResponse,
+  key: "contractType" | "employmentType",
+) =>
+  isEmployeeDetail(a) && isEmployeeDetail(b) ? a[key].localeCompare(b[key]) : 0;
 
 const HomePage = () => {
   const {
@@ -108,10 +123,10 @@ const HomePage = () => {
         return a.department.name.localeCompare(b.department.name);
 
       case "contractType":
-        return a.contractType.localeCompare(b.contractType);
+        return compareDetail(a, b, "contractType");
 
       case "employmentType":
-        return a.employmentType.localeCompare(b.employmentType);
+        return compareDetail(a, b, "employmentType");
 
       default:
         return 0;
@@ -178,26 +193,32 @@ const HomePage = () => {
                 onChange={(value) => updateFilters({ department: value })}
                 disabled={isDepartmentsLoading || isDepartmentsError}
               />
-              <FilterDropdown
-                label="Employment"
-                allLabel="All employments"
-                allCount={countWith({ employmentType: "" })}
-                options={employmentOptions}
-                value={filters.employmentType}
-                onChange={(value) => updateFilters({ employmentType: value })}
-              />
-              <FilterDropdown
-                label="Contract"
-                allLabel="All contracts"
-                allCount={countWith({ contractType: "" })}
-                options={contractOptions}
-                value={filters.contractType}
-                onChange={(value) => updateFilters({ contractType: value })}
-              />
+              {isAdmin && (
+                <>
+                  <FilterDropdown
+                    label="Employment"
+                    allLabel="All employments"
+                    allCount={countWith({ employmentType: "" })}
+                    options={employmentOptions}
+                    value={filters.employmentType}
+                    onChange={(value) =>
+                      updateFilters({ employmentType: value })
+                    }
+                  />
+                  <FilterDropdown
+                    label="Contract"
+                    allLabel="All contracts"
+                    allCount={countWith({ contractType: "" })}
+                    options={contractOptions}
+                    value={filters.contractType}
+                    onChange={(value) => updateFilters({ contractType: value })}
+                  />
+                </>
+              )}
             </div>
 
             <SortDropdown
-              options={SORT_OPTIONS}
+              options={isAdmin ? ADMIN_SORT_OPTIONS : BASIC_SORT_OPTIONS}
               value={sortBy}
               onChange={setSortBy}
             />

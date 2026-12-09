@@ -14,6 +14,31 @@ import {
   formatEmploymentType,
   formatStartDate,
 } from "../../services/employee-profile";
+import {
+  isEmployeeDetail,
+  type EmployeeDetail,
+} from "../../schemas/employee-schema";
+
+function privateEmploymentFields(employee: EmployeeDetail) {
+  const term = employee.onGoing
+    ? `${formatStartDate(employee.startDate)} - Ongoing`
+    : employee.finishDate
+      ? `${formatStartDate(employee.startDate)} - ${formatStartDate(employee.finishDate)}`
+      : formatStartDate(employee.startDate);
+
+  return [
+    {
+      label: "Employment",
+      value: formatEmploymentType(employee.employmentType),
+    },
+    { label: "Contract", value: formatContractType(employee.contractType) },
+    { label: "Term", value: term },
+    {
+      label: "Hours per week",
+      value: `${employee.hoursPerWeek} hours per week`,
+    },
+  ];
+}
 
 export function EmployeeDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -73,17 +98,15 @@ export function EmployeeDetailsPage() {
       );
     }
 
+    // The API only includes private fields for admins or the employee
+    // themselves; everyone else gets the basic summary shape.
+    const detail = isEmployeeDetail(employee) ? employee : null;
+
     const contactFields = [
       { label: "Work email", value: employee.email },
       { label: "Mobile", value: employee.phoneNumber },
-      { label: "Address", value: employee.address },
+      ...(detail ? [{ label: "Address", value: detail.address }] : []),
     ];
-
-    const term = employee.onGoing
-      ? `${formatStartDate(employee.startDate)} - Ongoing`
-      : employee.finishDate
-        ? `${formatStartDate(employee.startDate)} - ${formatStartDate(employee.finishDate)}`
-        : formatStartDate(employee.startDate);
 
     const employmentFields = [
       {
@@ -94,16 +117,7 @@ export function EmployeeDetailsPage() {
         label: "Department",
         value: employee.department.name,
       },
-      {
-        label: "Employment",
-        value: `${formatEmploymentType(employee.employmentType)}`,
-      },
-      { label: "Contract", value: formatContractType(employee.contractType) },
-      { label: "Term", value: term },
-      {
-        label: "Hours per week",
-        value: `${employee.hoursPerWeek} hours per week`,
-      },
+      ...(detail ? privateEmploymentFields(detail) : []),
     ];
 
     return (

@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 import type { EmployeeResponse } from "../../schemas/employee-schema";
 import EmployeeCard from "../EmployeeCard/EmployeeCard";
+import { useIsAdmin } from "../../hooks/useIsAdmin";
 import classes from "./EmployeeList.module.scss";
 
 interface EmployeeListProps {
@@ -22,14 +23,23 @@ export default function EmployeeList({
   error,
   listBodyRef,
 }: EmployeeListProps) {
+  const isAdmin = useIsAdmin();
+  const containerClass = isAdmin
+    ? classes.employeeListContainer
+    : `${classes.employeeListContainer} ${classes["employeeListContainer--basic"]}`;
+
   return (
-    <section className={classes.employeeListContainer}>
+    <section className={containerClass}>
       <header className={classes.employeeListHeader}>
         <p>Name</p>
         <p>Department</p>
-        <p className={classes.type}>Employment</p>
-        <p className={classes.contract}>Contract</p>
-        <p className={classes.started}>Started</p>
+        {isAdmin && (
+          <>
+            <p className={classes.type}>Employment</p>
+            <p className={classes.contract}>Contract</p>
+            <p className={classes.started}>Started</p>
+          </>
+        )}
         <p></p>
       </header>
       <div className={classes.employeeList} ref={listBodyRef}>

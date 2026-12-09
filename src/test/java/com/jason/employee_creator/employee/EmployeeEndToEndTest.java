@@ -61,7 +61,7 @@ public class EmployeeEndToEndTest extends ApiIntegrationTest {
 
   @Test
   public void getAllEmployee_employeesInDB_returnsOkAndArrayOfEmployees() {
-    String session = employeeSession();
+    String session = adminSession();
 
     Employee employee1 = new Employee();
     employee1.setFirstName("Jane");

@@ -36,6 +36,10 @@ public class CurrentUser implements UserDetails {
     return employeeId;
   }
 
+  public boolean isAdmin() {
+    return role == Role.ADMIN;
+  }
+
   @Override
   public Collection<? extends GrantedAuthority> getAuthorities() {
     return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));

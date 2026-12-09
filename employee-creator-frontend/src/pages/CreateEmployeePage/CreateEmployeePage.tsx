@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useEmployee } from "../../hooks/useEmployees";
 import classes from "./CreateEmployeePage.module.scss";
 import { useDepartments } from "../../hooks/useDepartments";
+import { isEmployeeDetail } from "../../schemas/employee-schema";
 
 const CreateEmployeePage = () => {
   const { id } = useParams<{ id: string }>();
@@ -34,11 +35,19 @@ const CreateEmployeePage = () => {
       );
     }
 
+    const initialData =
+      isEditMode && employee && isEmployeeDetail(employee)
+        ? employee
+        : undefined;
+    if (isEditMode && !initialData) {
+      return <p className={classes.loadingMessage}>Could not load employee.</p>;
+    }
+
     return (
       <CreateEmployeeForm
         mode={isEditMode ? "edit" : "create"}
         employeeId={employeeId}
-        initialData={isEditMode ? employee : undefined}
+        initialData={initialData}
         departments={departments}
       />
     );
@@ -46,10 +55,7 @@ const CreateEmployeePage = () => {
 
   return (
     <main>
-      <CreateEmployeeHeader
-        title="Register Form"
-        onBack={() => navigate(-1)}
-      />
+      <CreateEmployeeHeader title="Register Form" onBack={() => navigate(-1)} />
 
       {renderBody()}
     </main>

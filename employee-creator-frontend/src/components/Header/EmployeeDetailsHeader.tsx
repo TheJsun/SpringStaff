@@ -5,7 +5,10 @@ import { MenuDropdown } from "../MenuDropDown/MenuDropDown";
 import { Skeleton } from "../Skeleton/Skeleton";
 import classes from "./EmployeeDetailsHeader.module.scss";
 import btnClasses from "../Button/Button.module.scss";
-import type { EmployeeResponse } from "../../schemas/employee-schema";
+import {
+  isEmployeeDetail,
+  type EmployeeResponse,
+} from "../../schemas/employee-schema";
 import { useIsAdmin } from "../../hooks/useIsAdmin";
 import {
   formatContractType,
@@ -32,7 +35,9 @@ export default function EmployeeDetailsHeader({
     ? [
         employee.jobRole,
         employee.department?.name,
-        `${formatEmploymentType(employee.employmentType)}, ${formatContractType(employee.contractType)}`,
+        isEmployeeDetail(employee)
+          ? `${formatEmploymentType(employee.employmentType)}, ${formatContractType(employee.contractType)}`
+          : null,
       ]
         .filter(Boolean)
         .join(" · ")

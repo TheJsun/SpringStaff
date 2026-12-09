@@ -1,4 +1,7 @@
-import type { EmployeeResponse } from "../schemas/employee-schema";
+import type {
+  EmployeeDetail,
+  EmployeeSummary,
+} from "../schemas/employee-schema";
 import type { DepartmentResponse } from "../schemas/department-schema";
 import type { DocumentResponse } from "../schemas/document-schema";
 import type { AuditLogResponse } from "../schemas/audit-schema";
@@ -10,16 +13,20 @@ export const mockDepartment: DepartmentResponse = {
   lead: null,
 };
 
-export const mockEmployee: EmployeeResponse = {
+export const mockEmployeeSummary: EmployeeSummary = {
   id: 1,
   firstName: "Ada",
   lastName: "Lovelace",
   middleName: null,
   email: "ada@example.com",
   phoneNumber: "0400000000",
-  address: "1 Test Street",
   jobRole: "Engineer",
   department: mockDepartment,
+};
+
+export const mockEmployee: EmployeeDetail = {
+  ...mockEmployeeSummary,
+  address: "1 Test Street",
   contractType: "PERMANENT",
   startDate: "2023-01-15",
   finishDate: null,

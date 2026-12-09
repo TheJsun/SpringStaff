@@ -39,3 +39,4 @@ infra/.terraform/
 *.tfstate
 *.tfstate.*
 infra/terraform.tfvars
+infra/build/

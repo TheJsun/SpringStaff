@@ -2,6 +2,7 @@ import { apiFetch } from "./http";
 import type {
   CreateEmployeeRequest,
   CreateEmployeeResponse,
+  EmployeeDetail,
   EmployeeResponse,
 } from "../schemas/employee-schema";
 
@@ -79,5 +80,5 @@ export const updateEmployee = async (
       errorBody?.message ?? `Failed to update employee: ${response.status}`,
     );
   }
-  return (await response.json()) as EmployeeResponse;
+  return (await response.json()) as EmployeeDetail;
 };

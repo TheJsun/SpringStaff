@@ -1,9 +1,9 @@
 import type {
   CreateEmployeeInput,
-  EmployeeResponse,
+  EmployeeDetail,
 } from "../schemas/employee-schema";
 
-export function toFormData(employee: EmployeeResponse): CreateEmployeeInput {
+export function toFormData(employee: EmployeeDetail): CreateEmployeeInput {
   return {
     firstName: employee.firstName,
     lastName: employee.lastName,
